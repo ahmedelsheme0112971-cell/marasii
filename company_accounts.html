@@ -125,6 +125,12 @@ body{min-height:100vh;background:#0f051d;color:#fff;overflow-x:hidden;position:r
 .btn-pdf{background:linear-gradient(135deg,#dc2626,#991b1b);box-shadow:0 8px 20px rgba(220,38,38,.20)}
 .btn-pdf:hover{background:linear-gradient(135deg,#ef4444,#b91c1c)}
 
+/* سوتش المجمل */
+#companyIncludePaid{display:none}
+#companyIncludePaid:checked + label > span:first-child > span:first-child{background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 4px 16px rgba(34,197,94,.55),0 0 22px rgba(124,58,237,.55)}
+#companyIncludePaid:checked + label > span:first-child > span:last-child{transform:translateX(-26px)}
+#companyIncludePaid:not(:checked) + label > span:last-child{color:#9ca3af}
+
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:20px}
 .summary-card{
  padding:19px;border:1px solid rgba(255,255,255,.14);border-radius:22px;
@@ -660,6 +666,17 @@ th{color:#c4b5fd;background:rgba(124,58,237,.1)}
    <button class="btn btn-pdf" id="companyPdfBtn" onclick="exportCompanyPDF()" disabled><i class="fa-solid fa-file-pdf"></i> PDF</button>
   </div>
 
+  <div style="margin:12px 0;display:flex;align-items:center;gap:12px">
+   <input type="checkbox" id="companyIncludePaid" checked onchange="toggleCompanyIncludePaid()">
+   <label for="companyIncludePaid" style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none">
+    <span style="position:relative;width:54px;height:28px;display:inline-block">
+     <span style="position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);transition:.3s"></span>
+     <span id="companyIncludePaidKnob" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:.3s"></span>
+    </span>
+    <span id="companyIncludePaidText" style="font-weight:800;font-size:15px;color:#c4b5fd">المجمل — كل التذاكر (مدفوع وغير مدفوع)</span>
+   </label>
+  </div>
+
   <div id="companyFilterStatus" class="empty">اكتب اسم الشركة ثم اضغط فلترة.</div>
   <div id="companyFilterResult" class="table-wrap"></div>
  </div>
@@ -718,6 +735,15 @@ const COMPANY_FILTER_LETTERS = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر
 let companyRowsCache = null;      // كاش لكل التذاكر
 let companyFilteredRows = [];     // نتائج الفلتر الحالية
 let companyFilterName = "";       // اسم الشركة المفلترة
+let companyIncludePaid = true;    // المجمل: إظهار المدفوع + غير المدفوع (مفعّل افتراضياً)
+
+/* زرار المجمل: لما يتشال يجيب غير المدفوعة فقط */
+function toggleCompanyIncludePaid(){
+ companyIncludePaid=$("companyIncludePaid").checked;
+ const txt=$("companyIncludePaidText");
+ if(txt)txt.textContent=companyIncludePaid?"المجمل — كل التذاكر (مدفوع وغير مدفوع)":"غير المدفوعة فقط";
+ if(companyFilterName)renderCompanyFilter();
+}
 
 function openCompanyFilter(){
  openModal("companyFilterModal");
@@ -797,7 +823,8 @@ async function runCompanyFilter(){
 
 /* عرض النتائج + الإجماليات */
 function renderCompanyFilter(){
- const rows=companyFilteredRows;
+ /* المجمل مفعّل => كل التذاكر | مطفأ => غير المدفوعة فقط */
+ const rows=companyIncludePaid?companyFilteredRows:companyFilteredRows.filter(x=>Number(x.remainingAmount||0)>0);
  if(!rows.length){
   $("companyFilterStatus").textContent="❌ لا توجد تذاكر لشركة بهذا الاسم.";
   $("companyFilterResult").innerHTML="";
@@ -838,15 +865,21 @@ function renderCompanyFilter(){
  $("companyPdfBtn").disabled=false;
 }
 
+/* الصفوف المعروضة حسب زرار المجمل */
+function getCompanyVisibleRows(){
+ return companyIncludePaid?companyFilteredRows:companyFilteredRows.filter(x=>Number(x.remainingAmount||0)>0);
+}
+
 /* تصدير نتائج الفلتر لملف Excel */
 function exportCompanyExcel(){
- if(!companyFilteredRows.length)return alert("⚠️ اعمل فلترة أولاً.");
+ const exportRows=getCompanyVisibleRows();
+ if(!exportRows.length)return alert("⚠️ اعمل فلترة أولاً.");
  let tT=0,tP=0,tR=0;
  const data=[
   ["تقرير تذاكر شركة: "+companyFilterName],[""],
   ["المسافر","رقم الحجز","تاريخ الحجز","تاريخ السفر","الشركة","الإجمالي","المدفوع","المتبقي","الموظف"]
  ];
- companyFilteredRows.forEach(x=>{
+ exportRows.forEach(x=>{
   tT+=Number(x.totalAmount||0);
   tP+=Number(x.paidAmount||0);
   tR+=Number(x.remainingAmount||0);
@@ -863,10 +896,11 @@ function exportCompanyExcel(){
 
 /* تصدير نتائج الفلتر لملف PDF — بيفتح نافذة طباعة منسقة تحفظ PDF مباشرة */
 async function exportCompanyPDF(){
- if(!companyFilteredRows.length)return alert("⚠️ اعمل فلترة أولاً.");
+ const exportRows=getCompanyVisibleRows();
+ if(!exportRows.length)return alert("⚠️ اعمل فلترة أولاً.");
  const logoB64=await getPrintLogoB64().catch(()=>"logo-print-black.png");
  let tT=0,tP=0,tR=0;
- const rowsHtml=companyFilteredRows.map(x=>{
+ const rowsHtml=exportRows.map(x=>{
   tT+=Number(x.totalAmount||0);
   tP+=Number(x.paidAmount||0);
   tR+=Number(x.remainingAmount||0);
@@ -910,7 +944,7 @@ async function exportCompanyPDF(){
   <div class="print-watermark"><img src="${logoB64}" alt=""></div>
   <div class="head">
    <h1>تقرير تذاكر شركة: ${esc(companyFilterName)}</h1>
-   <p>الشيمي ترافيل — تاريخ الطباعة: ${today} — عدد التذاكر: ${companyFilteredRows.length}</p>
+   <p>الشيمي ترافيل — تاريخ الطباعة: ${today} — عدد التذاكر: ${exportRows.length}${companyIncludePaid?"":" (غير المدفوعة فقط)"}</p>
   </div>
   <table>
    <thead><tr><th>المسافر</th><th>رقم الحجز</th><th>تاريخ الحجز</th><th>تاريخ السفر</th><th>الشركة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الموظف</th></tr></thead>
