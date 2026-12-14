@@ -658,8 +658,10 @@ th{color:#c4b5fd;background:rgba(124,58,237,.1)}
    <button class="close-btn" onclick="closeModal('companyFilterModal')"><i class="fa-solid fa-xmark"></i></button>
   </div>
 
-  <div class="modal-filter" style="grid-template-columns:2fr auto auto">
+  <div class="modal-filter" style="grid-template-columns:2fr auto auto auto auto">
    <div class="field"><label>اسم الشركة</label><input id="companyFilterInput" class="input" placeholder="مثال: مراسي أو اورنج أو JAZEERA" list="companyList"></div>
+   <div class="field"><label>من تاريخ</label><input type="date" id="companyFilterFrom" class="input"></div>
+   <div class="field"><label>إلى تاريخ</label><input type="date" id="companyFilterTo" class="input"></div>
    <datalist id="companyList"></datalist>
    <button class="btn btn-primary" onclick="runCompanyFilter()"><i class="fa-solid fa-magnifying-glass"></i> فلترة</button>
    <button class="btn btn-excel" id="companyExportBtn" onclick="exportCompanyExcel()" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>
@@ -735,6 +737,8 @@ const COMPANY_FILTER_LETTERS = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر
 let companyRowsCache = null;      // كاش لكل التذاكر
 let companyFilteredRows = [];     // نتائج الفلتر الحالية
 let companyFilterName = "";       // اسم الشركة المفلترة
+let companyFilterDateFrom = "";   // بداية نطاق التاريخ (اختياري)
+let companyFilterDateTo = "";     // نهاية نطاق التاريخ (اختياري)
 let companyIncludePaid = true;    // المجمل: إظهار المدفوع + غير المدفوع (مفعّل افتراضياً)
 
 /* زرار المجمل: لما يتشال يجيب غير المدفوعة فقط */
@@ -814,10 +818,23 @@ async function runCompanyFilter(){
   fillCompanyDatalist();
  }
  companyFilterName=name;
+ companyFilterDateFrom=$("companyFilterFrom").value||"";
+ companyFilterDateTo=$("companyFilterTo").value||"";
  const needle=name.toLowerCase();
- companyFilteredRows=companyRowsCache.filter(x=>
-  String(x.companyName||"").toLowerCase().includes(needle)
- );
+ const fromD=companyFilterDateFrom?new Date(companyFilterDateFrom+"T00:00:00"):null;
+ const toD=companyFilterDateTo?new Date(companyFilterDateTo+"T23:59:59"):null;
+ const parseRowDate=v=>{const d=new Date(String(v||""));return isNaN(d.getTime())?null:d;};
+ companyFilteredRows=companyRowsCache.filter(x=>{
+  if(!String(x.companyName||"").toLowerCase().includes(needle))return false;
+  if(fromD||toD){
+   /* الفلترة بالتاريخ على تاريخ الحجز (ولو فاضي نستخدم تاريخ السفر كبديل) */
+   const d=parseRowDate(x.bookingDate)||parseRowDate(x.travelDate);
+   if(!d)return false;
+   if(fromD&&d<fromD)return false;
+   if(toD&&d>toD)return false;
+  }
+  return true;
+ });
  renderCompanyFilter();
 }
 
@@ -838,7 +855,8 @@ function renderCompanyFilter(){
   tP+=Number(x.paidAmount||0);
   tR+=Number(x.remainingAmount||0);
  });
- $("companyFilterStatus").textContent="✅ تم العثور على "+rows.length+" تذكرة لشركة: "+companyFilterName;
+ const dateRangeTxt=(companyFilterDateFrom||companyFilterDateTo)?(" بين "+(companyFilterDateFrom||"البداية")+(" و ")+(companyFilterDateTo||"النهاية")):"";
+ $("companyFilterStatus").textContent="✅ تم العثور على "+rows.length+" تذكرة لشركة: "+companyFilterName+dateRangeTxt;
  $("companyFilterResult").innerHTML=`
   <table style="min-width:1000px">
    <thead><tr><th>المسافر</th><th>رقم الحجز</th><th>تاريخ الحجز</th><th>تاريخ السفر</th><th>الشركة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الموظف</th></tr></thead>

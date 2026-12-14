@@ -2661,6 +2661,253 @@
                 min-height: 44px;
             }
         }
+
+        /* =====================================================
+           سكان التذكرة — زر + نافذة + شرائح النتائج
+        ====================================================== */
+
+        .ticket-scan-btn {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 1px dashed rgba(167, 139, 250, 0.55);
+            border-radius: 25px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(59, 130, 246, 0.10));
+            color: #e0d5ff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all .25s ease;
+        }
+
+        .ticket-scan-btn:hover {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(59, 130, 246, 0.20));
+            border-color: rgba(192, 132, 252, 0.85);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(124, 58, 237, 0.25);
+        }
+
+        .ticket-scan-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ticket-scan-status {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            font-size: .9rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .ticket-scan-status.success { border-color: rgba(134, 239, 172, 0.5); color: #86efac; }
+        .ticket-scan-status.warn { border-color: rgba(250, 204, 21, 0.5); color: #facc15; }
+        .ticket-scan-status.error { border-color: rgba(248, 113, 113, 0.5); color: #f87171; }
+
+        .scan-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 2, 12, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 60000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .scan-overlay.active { display: flex; }
+
+        .scan-modal {
+            width: min(560px, 100%);
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 24px;
+            border-radius: 28px;
+            background: rgba(25, 10, 45, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+            animation: premiumModalIn .22s ease-out;
+        }
+
+        .scan-modal-title {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 6px;
+        }
+
+        .scan-modal-title i { color: #c084fc; }
+
+        .scan-modal-sub {
+            color: #cbd5e1;
+            font-size: .88rem;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .scan-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .scan-pick-btn {
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            border-radius: 18px;
+            padding: 14px 10px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.20), rgba(124, 58, 237, 0.08));
+            color: #ffffff;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: .22s ease;
+        }
+
+        .scan-pick-btn:hover {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.34), rgba(124, 58, 237, 0.16));
+            transform: translateY(-2px);
+        }
+
+        .scan-preview-wrap {
+            display: none;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .scan-preview-wrap img {
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .scan-progress {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(124, 58, 237, 0.10);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            color: #ddd6fe;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .scan-progress.active { display: flex; }
+
+        .scan-fields {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .scan-fields.active { display: flex; }
+
+        .scan-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .scan-field label {
+            color: #e2e8f0;
+            font-weight: 800;
+            font-size: .85rem;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .scan-field label i { color: #a78bfa; font-size: .8rem; }
+
+        .scan-field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .scan-field input:focus {
+            border-color: rgba(168, 85, 247, 0.7);
+        }
+
+        /* الاسم غير المترجم - تحذير أصفر للمراجعة */
+        .scan-field input.needs-review {
+            border-color: rgba(250, 204, 21, 0.65) !important;
+            background: rgba(250, 204, 21, 0.10) !important;
+            color: #fde68a !important;
+        }
+
+        .scan-field .scan-hint {
+            font-size: .75rem;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .scan-field .scan-hint.warn { color: #facc15; }
+
+        .scan-confirm-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .scan-confirm-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 13px 10px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 900;
+            cursor: pointer;
+            transition: .22s ease;
+        }
+
+        .scan-confirm-btn.ok {
+            background: linear-gradient(135deg, #7c3aed, #4c1d95);
+            color: #fff;
+        }
+
+        .scan-confirm-btn.cancel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+        }
+
+        .scan-confirm-btn:hover { transform: translateY(-2px); }
+
+        @media (max-width: 520px) {
+            .scan-actions, .scan-confirm-row { grid-template-columns: 1fr; }
+        }
     </style>
 
 </head>
@@ -2916,6 +3163,14 @@
          تذاكر الطيران
     ====================================================== -->
     <div id="flightSection" class="booking-section">
+        <div class="form-group full-width">
+            <button type="button" id="ticketScanBtn" class="ticket-scan-btn" onclick="openTicketScan()">
+                <i class="fa-solid fa-camera"></i>
+                سكان التذكرة — استخراج البيانات تلقائيًا
+            </button>
+            <div id="ticketScanStatus" class="ticket-scan-status" style="display:none;"></div>
+        </div>
+
         <div class="form-group">
             <label><i class="fa-solid fa-user"></i> اسم المسافر <span class="required">*</span></label>
             <input type="text" id="passengerName" class="bubble-input" placeholder="أدخل اسم المسافر بالكامل">
@@ -3641,6 +3896,74 @@
 
     </div>
 
+
+    <!-- =====================================================
+         نافذة سكان التذكرة
+    ====================================================== -->
+
+    <input type="file" id="ticketScanInput" accept="image/*" capture="environment" style="display:none;">
+
+    <div id="ticketScanOverlay" class="scan-overlay">
+        <div class="scan-modal" onclick="event.stopPropagation()">
+            <div class="scan-modal-title">
+                <i class="fa-solid fa-camera"></i>
+                سكان التذكرة
+            </div>
+            <div class="scan-modal-sub">
+                صوّر التذكرة أو اختر صورة، والنظام يستخرج اسم المسافر ورقم الحجز وتاريخي الحجز والسفر تلقائيًا، ثم راجعها قبل الإضافة.
+            </div>
+
+            <div class="scan-actions">
+                <button type="button" class="scan-pick-btn" onclick="document.getElementById('ticketScanInput').click();">
+                    <i class="fa-solid fa-camera"></i>
+                    تصوير / اختيار صورة
+                </button>
+                <button type="button" class="scan-pick-btn" onclick="closeTicketScan()">
+                    <i class="fa-solid fa-xmark"></i>
+                    إغلاق
+                </button>
+            </div>
+
+            <div class="scan-preview-wrap" id="scanPreviewWrap">
+                <img id="scanPreviewImg" alt="معاينة التذكرة">
+            </div>
+
+            <div class="scan-progress" id="scanProgress">
+                <span class="loading-spinner"></span>
+                <span id="scanProgressText">جاري قراءة التذكرة...</span>
+            </div>
+
+            <div class="scan-fields" id="scanFields">
+                <div class="scan-field">
+                    <label><i class="fa-solid fa-user"></i> اسم المسافر</label>
+                    <input type="text" id="scanFieldName" oninput="onScanNameEdit()">
+                    <span class="scan-hint" id="scanNameHint"></span>
+                </div>
+                <div class="scan-field">
+                    <label><i class="fa-solid fa-ticket"></i> رقم الحجز</label>
+                    <input type="text" id="scanFieldBooking" style="direction:ltr;text-align:left;">
+                </div>
+                <div class="scan-field">
+                    <label><i class="fa-solid fa-calendar-day"></i> تاريخ الحجز</label>
+                    <input type="date" id="scanFieldBookingDate">
+                </div>
+                <div class="scan-field">
+                    <label><i class="fa-solid fa-plane-departure"></i> تاريخ السفر</label>
+                    <input type="date" id="scanFieldTravelDate">
+                </div>
+
+                <div class="scan-confirm-row">
+                    <button type="button" class="scan-confirm-btn ok" onclick="applyScanResults()">
+                        <i class="fa-solid fa-check"></i>
+                        تعبئة النموذج
+                    </button>
+                    <button type="button" class="scan-confirm-btn cancel" onclick="closeTicketScan()">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- =====================================================
          Footer
@@ -7685,6 +8008,542 @@
                 el.addEventListener('blur', function () { this.classList.remove('premium-focused'); });
             });
         });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <script>
+        /* =====================================================
+           سكان التذكرة — OCR + استخراج البيانات + ترجمة الأسماء
+        ====================================================== */
+
+        let scanTesseractReady = false;
+        let scanOCRBusy = false;
+        let scanLastRawText = "";
+
+        /* -----------------------------------------------------
+           قاموس ترجمة أسماء المسافرين (مدمج)
+        ----------------------------------------------------- */
+
+        const NAME_DICTIONARY_BUILTIN = {
+            /* أسماء أولى شائعة */
+            "MOHAMED":"محمد", "MUHAMMED":"محمد", "MOHAMMED":"محمد", "MUHAMMAD":"محمد", "MAHOMED":"محمد",
+            "AHMED":"أحمد", "AHMAD":"أحمد",
+            "MAHMOUD":"محمود", "MAHMoud":"محمود", "MAHMOUD":"محمود",
+            "MOSTAFA":"مصطفى", "MOUSTAFA":"مصطفى", "MUSTAFA":"مصطفى",
+            "IBRAHIM":"إبراهيم",
+            "ABDELRAHMAN":"عبد الرحمن", "ABDULRAHMAN":"عبد الرحمن", "ABD ALRAHMAN":"عبد الرحمن",
+            "ABDELRAHMAN":"عبد الرحمن", "ABDULRAHMAN":"عبد الرحمن",
+            "ABDELAZIZ":"عبد العزيز", "ABDULAZIZ":"عبد العزيز",
+            "ABDELKADER":"عبد القادر", "ABDULKADER":"عبد القادر",
+            "ABDELRASOL":"عبد الرسول", "ABDELRAHEM":"عبد الرحيم", "ABDULRAHEEM":"عبد الرحيم",
+            "HASSAN":"حسن", "HOSSEIN":"حسين", "HUSSEIN":"حسين",
+            "ALI":"على", "ALY":"على",
+            "OMAR":"عمر",
+            "KHALED":"خالد", "KHALID":"خالد",
+            "YASSER":"ياسر", "YASER":"ياسر",
+            "SAMIR":"سمير",
+            "SAID":"سعيد", "SAYED":"سعيد", "ELSAYED":"السيد", "ELSAYED":"السيد",
+            "MAHGOUB":"محجوب", "MOHSEN":"محسن",
+            "SALAH":"صلاح", "SALEH":"صالح",
+            "YOUSSEF":"يوسف", "YOUSEF":"يوسف",
+            "KARIM":"كريم",
+            "TAREK":"طارق", "TARIQ":"طارق",
+            "MAGDY":"مجدى", "MAGED":"ماجد",
+            "AYMAN":"أيمن",
+            "AMR":"عمرو", "AMER":"عامر",
+            "WAEL":"وائل",
+            "HAMADA":"حمادة",
+            "MOATAZ":"معتز", "MOAZ":"معاذ",
+            "EMAD":"عماد", "EYAD":"إياد",
+            "RAGAB":"رجب", "RAGEH":"راجح",
+            "FATHY":"فتحى", "FAWZY":"فوزي", "FAROUK":"فاروق",
+            "GAMAL":"جمال", "GEMAL":"جمال",
+            "MABROUK":"مبروك", "SALEM":"سالم", "SALEEM":"سليم",
+            "NABIL":"نبيل", "NAWAL":"نوال",
+            "SHAKER":"شاكر", "SAKR":"ساكر",
+            "MANSOUR":"منصور", "NASR":"نصر", "NASSER":"ناصر",
+            "SABER":"صابر", "SBEHI":"صبحى",
+            "ZAKI":"زاى", "ZEIN":"زين", "ZAIN":"زين",
+            "REDA":"رضا", "REDWAN":"رضوان",
+            "IBRAHIM":"إبراهيم",
+            "ISMAIL":"اسماعيل", "Esmail":"اسماعيل",
+            "HAITHAM":"هيثم", "HAZEM":"حازم",
+            "RAMADAN":"رمضان", "MASHHOUR":"مشهور",
+            "SHAWKY":"شوقي", "SHARAF":"شرف",
+            "GHANEM":"غانم", "GAD":"جاد",
+            "MILAD":"ميلاد", "BOLOS":"بولس",
+            "GEORGE":"جورج", "MIKHAIL":"مخايل",
+            "FARAG":"فرج", "FAREZ":"فارس",
+            "SAAD":"سعد", "SADAT":"السادات",
+            "TAWFIK":"توفيق", "TAWFIQ":"توفيق",
+            "METWALLY":"متولى", "MEHWED":"مهود",
+            "SHABAN":"شعبان", "SHEHATA":"شحاته",
+            "KOTB":"قطب", "KOTB":"قطب",
+            "FAYEZ":"فايز", "FAIZ":"فايز",
+            "MONIR":"منير", "MUNIR":"منير",
+            "GABER":"جابر", "SAFWAN":"صفوان",
+            "ASHER":"عاشر", "AKRAM":"اكرم",
+            "SELIM":"سليم", "SERAG":"سراج",
+            "ASHRAF":"أشرف", "AARF":"عارف",
+            "AWAD":"عوض", "ATTIA":"عتية", "ATEF":"عاطف",
+            "SHABAN":"شعبان", "SAFTY":"سفتي",
+            "SAMIR":"سمير", "SHIMAA":"شيماء",
+            "HAMDI":"حمدى", "HAJAJ":"حجاج",
+            "MEDHAT":"مدحت", "MOURAD":"مراد",
+            "SALAMA":"سلامه", "SLAMA":"سلامه",
+            "RASHAD":"رشاد", "RASHEED":"رشيد",
+            "SOBHY":"صبحي", "SHAABAN":"شعبان",
+            "ELSHIMY":"الشيمي", "SHEMY":"الشيمي",
+            "MOHAMMAD":"محمد", "MAHAMAD":"محمد",
+            "IBRAHIM":"إبراهيم", "IBRahim":"إبراهيم",
+            "YOUSEF":"يوسف", "YOUSIF":"يوسف",
+            "SALEM":"سالم", "SOLIMAN":"سليمان",
+            "ABOUELKASIM":"ابوالقاسم", "ABU ELKASIM":"ابوالقاسم",
+            "ELBANNA":"البناء", "BANNA":"بناء",
+            "HENDY":"هندى", "HENDEY":"هندى",
+            "HAMDY":"حمدى", "ELKADY":"القاضى",
+            "SHOKRY":"شكرى", "SHOUKRI":"شكرى",
+            "SAID":"سعيد", "SIDDIK":"صديق",
+            "MABROUK":"مبروك", "MEKAWY":"مكاوي",
+            "MAHER":"ماهر", "MEHREZ":"مهرز",
+            "EZZELDIN":"عز الدين", "EZAT":"عزت",
+            "NASRALLAH":"نصر الله", "NASEEM":"نسيم",
+            "WAGDI":"وجدي", "WAGEH":"واجي",
+            "SOFIAN":"صفيان", "SAFWAT":"صفوت",
+            "FATMA":"فاطمة", "FAIMA":"فاطمة",
+            "SARA":"سارة", "SARAH":"سارة",
+            "MARIAM":"مريم", "MARYAM":"مريم",
+            "NOHA":"نهى", "NAHLA":"نهلة",
+            "SALMA":"سلمى", "SELM":"سلم",
+            "DINA":"دينا", "DANA":"دانة",
+            "AMINA":"أمينة", "AMNA":"أمنة",
+            "SANA":"سناء", "SONDOOS":"سندوس",
+            "HEBA":"هبة", "HIBA":"هبة",
+            "YASMINE":"ياسمين", "YASMIN":"ياسمين",
+            "SHEREEN":"شيرين", "SHREEN":"شيرين",
+            "MAY":"ماي", "MAI":"ماى",
+            "RANIA":"رانيا", "RAWAN":"روان",
+            "SAMAH":"سماح", "SABRIN":"صابرين",
+            "GHALY":"غالي", "GHADIA":"غادية",
+            "MOMEN":"مؤمن", "MENA":"مينا",
+            "SANDRA":"ساندرا", "SUZY":"سوزى",
+            "MAHY":"ماها", "MAYAR":"مايار",
+            "LAILA":"ليلى", "LEILA":"ليلى",
+            "NADIA":"نادية", "NAWAL":"نوال",
+            "WAFaa":"وفاء", "WAFI":"وفي",
+            "MOZA":"موزة", "MOZA":"موزة",
+            "MOHSEN":"محسن", "MOHSEN":"محسن",
+            "Nour":"نور", "NOUR":"نور",
+            "HOSSAM":"حسام", "MOHSEN":"محسن",
+            "YAHIA":"يحى", "YEHIA":"يحى",
+            "SID":"سيد", "SYED":"سيد",
+            /* ألقاب وعناوين */
+            "MR":"", "MRS":"", "MS":"", "MISTER":"", "SIR":"",
+            "DR":"", "PROF":"",
+            "EL":"", "AL":"", "BIN":"", "ABU":"",
+            "ELSHIMY":"الشيمي",
+            "ELSAID":"السعيد", "ELSAEED":"السعيد",
+            "ELMAGHRABY":"المغربى", "ELSAFTY":"السفتى",
+            "ELMANSOUR":"المنصور", "ELNAGAR":"النجر",
+            "ELMASRY":"المصرى", "ELSHAZLY":"الشازلى",
+            "ELGAMAL":"الجمال", "ELNAJJAR":"النجار",
+            "ELTAYEB":"الطيب", "ELTOUKHY":"التوخي",
+            "ELHADDAD":"الحداد", "ELSHARKAWY":"الشرقاوي",
+            "ELQUDSI":"القديس", "ELFARES":"الفارس"
+        };
+
+        /* -----------------------------------------------------
+           قاموس التعلّم الذاتي (محلي في المتصفح)
+        ----------------------------------------------------- */
+
+        const SCAN_DICT_KEY = "scanNameDict";
+
+        function getLearnedDict() {
+            try { return JSON.parse(localStorage.getItem(SCAN_DICT_KEY) || "{}"); }
+            catch (e) { return {}; }
+        }
+
+        function learnNameMapping(englishWord, arabicWord) {
+            if (!englishWord || !arabicWord) return;
+            const dict = getLearnedDict();
+            const key = englishWord.toUpperCase().trim();
+            if (!key) return;
+            dict[key] = String(arabicWord).trim();
+            try { localStorage.setItem(SCAN_DICT_KEY, JSON.stringify(dict)); } catch (e) { }
+        }
+
+        function translateWordToArabic(word) {
+            const key = String(word || "").toUpperCase().trim();
+            if (!key) return "";
+            const learned = getLearnedDict();
+            if (learned[key]) return learned[key];
+            if (NAME_DICTIONARY_BUILTIN[key] !== undefined) return NAME_DICTIONARY_BUILTIN[key];
+            return null;
+        }
+
+        /* ترجمة اسم كامل: يرجع { arabic, missed[] } */
+        function translateFullNameToArabic(englishName) {
+            const words = String(englishName || "").trim().split(/\s+/).filter(Boolean);
+            const missed = [];
+            const arabic = [];
+
+            words.forEach(function (w) {
+                const t = translateWordToArabic(w);
+                if (t === null) {
+                    missed.push(w);
+                    arabic.push(w);
+                } else if (t !== "") {
+                    arabic.push(t);
+                }
+            });
+
+            return { arabic: arabic.join(" ").trim(), missed: missed };
+        }
+
+        /* -----------------------------------------------------
+           فتح/إغلاق نافذة السكان
+        ----------------------------------------------------- */
+
+        function openTicketScan() {
+            document.getElementById("ticketScanOverlay").classList.add("active");
+            document.getElementById("ticketScanStatus").style.display = "none";
+            document.getElementById("scanFields").classList.remove("active");
+            document.getElementById("scanPreviewWrap").style.display = "none";
+            document.getElementById("scanProgress").classList.remove("active");
+        }
+
+        function closeTicketScan() {
+            document.getElementById("ticketScanOverlay").classList.remove("active");
+            document.getElementById("ticketScanInput").value = "";
+        }
+
+        function showScanStatus(text, kind) {
+            const el = document.getElementById("ticketScanStatus");
+            el.style.display = "block";
+            el.className = "ticket-scan-status " + (kind || "");
+            el.textContent = text;
+        }
+
+        /* -----------------------------------------------------
+           اختيار الصورة ثم تشغيل OCR
+        ----------------------------------------------------- */
+
+        document.getElementById("ticketScanInput").addEventListener("change", function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            runTicketOCR(file);
+        });
+
+        async function runTicketOCR(file) {
+            if (scanOCRBusy) return;
+            scanOCRBusy = true;
+
+            const progress = document.getElementById("scanProgress");
+            const progressText = document.getElementById("scanProgressText");
+            const previewWrap = document.getElementById("scanPreviewWrap");
+            const previewImg = document.getElementById("scanPreviewImg");
+            const fields = document.getElementById("scanFields");
+
+            fields.classList.remove("active");
+            progress.classList.add("active");
+            progressText.textContent = "جاري قراءة التذكرة...";
+
+            /* معاينة الصورة */
+            try {
+                const objectURL = URL.createObjectURL(file);
+                previewImg.src = objectURL;
+                previewWrap.style.display = "block";
+            } catch (e) { }
+
+            try {
+                if (!scanTesseractReady) {
+                    progressText.textContent = "جاري تحميل محرك القراءة...";
+                    if (typeof Tesseract === "undefined") throw new Error("no-tesseract");
+                    await Tesseract.createWorker("eng", 1);
+                    scanTesseractReady = true;
+                }
+
+                progressText.textContent = "جاري استخراج البيانات من الصورة...";
+
+                /* تكبير الصورة قبل OCR يضاعف دقة قراءة الأرقام الصغيرة */
+                let scanSource = file;
+                try {
+                    const imgBitmap = await createImageBitmap(file);
+                    const scale = Math.min(2.5, Math.max(1.5, 1600 / Math.max(imgBitmap.width, 1)));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.round(imgBitmap.width * scale);
+                    canvas.height = Math.round(imgBitmap.height * scale);
+                    const ctx = canvas.getContext("2d");
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = "high";
+                    ctx.drawImage(imgBitmap, 0, 0, canvas.width, canvas.height);
+                    const blob = await new Promise(function (resolve) {
+                        canvas.toBlob(resolve, "image/png");
+                    });
+                    if (blob) scanSource = blob;
+                } catch (e) { /* نكمل بالصورة الأصلية */ }
+
+                const { data } = await Tesseract.recognize(scanSource, "eng");
+                scanLastRawText = data.text || "";
+
+                const parsed = parseTicketText(scanLastRawText);
+                if (!parsed.name && !parsed.bookingNumber && !parsed.travelDate && !parsed.bookingDate) {
+                    progress.classList.remove("active");
+                    alert("⚠️ تعذر استخراج البيانات من الصورة.\n\nتأكد أن الصورة واضحة وتحتوي تذكرة كاملة، أو أدخل البيانات يدويًا.");
+                    scanOCRBusy = false;
+                    return;
+                }
+
+                /* تعبئة الحقول للمراجعة */
+                const nameInput = document.getElementById("scanFieldName");
+                const bookingInput = document.getElementById("scanFieldBooking");
+                const bookingDateInput = document.getElementById("scanFieldBookingDate");
+                const travelDateInput = document.getElementById("scanFieldTravelDate");
+
+                /* الاسم: ترجمة من القاموس أو إبقاؤه إنجليزي مع تنبيه أصفر */
+                let displayName = parsed.name || "";
+                let missedWords = [];
+                if (displayName) {
+                    const tr = translateFullNameToArabic(displayName);
+                    missedWords = tr.missed;
+                    if (tr.arabic) displayName = tr.arabic;
+                }
+
+                nameInput.value = displayName;
+                nameInput.classList.remove("needs-review");
+                const hint = document.getElementById("scanNameHint");
+                if (missedWords.length) {
+                    nameInput.classList.add("needs-review");
+                    hint.textContent = "⚠️ الاسم غير مترجم تلقائياً — راجعه واكتبه بالعربي. سيتعلم النظام بعد الحفظ.";
+                    hint.className = "scan-hint warn";
+                } else {
+                    hint.textContent = "تمت الترجمة تلقائياً ✅";
+                    hint.className = "scan-hint";
+                }
+
+                bookingInput.value = parsed.bookingNumber || "";
+                bookingDateInput.value = parsed.bookingDate || "";
+                travelDateInput.value = parsed.travelDate || "";
+
+                progress.classList.remove("active");
+                fields.classList.add("active");
+
+            } catch (error) {
+                console.error("Ticket OCR error:", error);
+                progress.classList.remove("active");
+                alert("❌ حدث خطأ أثناء قراءة التذكرة.\n\n" + (error.message === "no-tesseract"
+                    ? "تعذر تحميل محرك القراءة — تأكد من اتصال الإنترنت."
+                    : "حاول مرة أخرى بصورة أوضح."));
+            }
+
+            scanOCRBusy = false;
+        }
+
+        /* -----------------------------------------------------
+           استخراج البيانات من نص التذكرة
+           مخصص لصيغ تذاكر Jazeera Air / Booking Confirmed
+        ----------------------------------------------------- */
+
+        const MONTH_MAP = {
+            JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6,
+            JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12,
+            JANUARY: 1, FEBRUARY: 2, MARCH: 3, APRIL: 4, JUNE: 6,
+            JULY: 7, AUGUST: 8, SEPTEMBER: 9, OCTOBER: 10,
+            NOVEMBER: 11, DECEMBER: 12
+        };
+
+        function isoDate(y, m, d) {
+            const y2 = y < 100 ? (2000 + y) : y;
+            return String(y2).padStart(4, "0") + "-" +
+                   String(m).padStart(2, "0") + "-" +
+                   String(d).padStart(2, "0");
+        }
+
+        function parseTicketText(text) {
+            const result = { name: "", bookingNumber: "", bookingDate: "", travelDate: "" };
+            if (!text) return result;
+
+            const clean = String(text).replace(/\r/g, "").replace(/\t/g, " ");
+            const lines = clean.split("\n").map(l => l.trim()).filter(Boolean);
+            const upAll = clean.toUpperCase();
+
+            /* 1) رقم الحجز:
+               نبحث عن قاعدة PNR = 5-8 خانات فيها حروف وأرقام مع بعض
+               (زي F5F9NC) — متحمل لأخطاء OCR لأن التسمية نفسها
+               (Reference) أحيانا بتتقري بدل الرقم */
+            const refLabelMatch = upAll.match(/(?:BOOKING[\sA-Z]*REF|REFERENCE|PNR|RESERVATION)/);
+            let refCandidates = [];
+
+            if (refLabelMatch) {
+                /* ناخد النص بعد كلمة Reference بمسافة محدودة */
+                const after = upAll.slice(refLabelMatch.index + refLabelMatch[0].length,
+                                          refLabelMatch.index + refLabelMatch[0].length + 40);
+                const afterMatch = after.match(/\b([A-Z0-9]{5,8})\b/);
+                if (afterMatch) refCandidates.push(afterMatch[1]);
+            }
+
+            /* خطة بديلة: نلف على أي كلمة 5-8 خانات فيها حروف وأرقام مع بعض
+               (الـ PNR دايما كده) مع استبعاد كلمات إنجليزي عادية
+               وأرقام الرحلات (J9702) والمدة (2H30M) والشيفرة (ATZ/KWI) */
+            const wordTokens = upAll.match(/\b[A-Z0-9]{5,8}\b/g) || [];
+            const COMMON_WORDS = /^(REFERENCE|BOOKING|CONFIRM|JAZEERA|FLIGHT|PASSENGER|JOURNEY|DETAILS|DEPARTURE|ARRIVAL|BAGGAGE|TERMINAL|STATUS|SEATS|MEALS|ADDSON|TOTAL|KUWAIT|ASPOT|INTERNATIONAL|STANDARD)$/;
+            for (const token of wordTokens) {
+                if (COMMON_WORDS.test(token)) continue;
+                const hasDigit = /\d/.test(token);
+                const hasLetter = /[A-Z]/.test(token);
+                if (!hasDigit || !hasLetter) continue;
+
+                /* استبعاد أرقام الرحلات: حرف واحد + 3-4 أرقام زي J9702 */
+                if (/^[A-Z]\d{3,4}[A-Z]?$/.test(token)) continue;
+
+                /* استبعاد المدة: أرقام + حروف متبادلة بشكل مدة زي 2H30M */
+                if (/^\d{1,2}[A-Z]\d{0,2}[A-Z]?$/.test(token)) continue;
+
+                /* استبعاد لو الكلمة جنبها كلمة FLIGHT (رقم الرحلة) */
+                const idx = upAll.indexOf(token);
+                const before = idx > 0 ? upAll.slice(Math.max(0, idx - 20), idx) : "";
+                if (before.includes("FLIGHT")) continue;
+
+                /* PNR الصحيح: على الأقل 2 حروف + رقم زي F5F9NC */
+                const letterCount = (token.match(/[A-Z]/g) || []).length;
+                if (letterCount >= 2) {
+                    refCandidates.push(token);
+                    break; /* أول واحد صحيح كفاية */
+                }
+            }
+
+            if (refCandidates.length) result.bookingNumber = refCandidates[0];
+
+            /* 2) الاسم: صيغ زي "Mr. MANSOUR Nasr" — متحمل لان الـ OCR
+               أحيانا يحذف المسافة بعد Mr. أو يغلط في Hala!/Helo */
+            const nameMatch = clean.match(
+                /(?:\bMr\b|\bMrs\b|\bMs\b|\bMiss\b|\bHala\b|\bHola\b|\bHeLo\b|\bHelo\b|\bHello\b)\s*[.:!\-]?\s*([A-Za-z]+(?:[ .]+[A-Za-z]+){0,3})/i
+            );
+            if (nameMatch) {
+                result.name = nameMatch[1].trim()
+                    .replace(/^(?:MR|MRS|MS|MISS|HALA|HOLA|HELO|HELLO)\b\.?\s*/i, "")
+                    .replace(/\s+/g, " ");
+            }
+
+            /* خطة بديلة للاسم: نبحث عن سطر فيه كلمتين يبدأن بحرف كبير
+               قبل كلمة Booking Reference (شكل تذكرة Jazeera) */
+            if (!result.name) {
+                for (const line of lines) {
+                    const up = line.toUpperCase();
+                    if (up.indexOf("BOOKING") !== -1 || up.indexOf("REFERENCE") !== -1) break;
+                    const words = line.split(/\s+/).filter(Boolean);
+                    /* نتجاهل سطور الهيدر (Jazeera / Booking Confirmed / Booked) */
+                    if (words.length >= 2 && words.length <= 4) {
+                        const looksLikeName = words.every(w => /^[A-Z][A-Za-z\'\-]+$/.test(w));
+                        const notHeader = !up.includes("CONFIRM") && !up.includes("BOOKED")
+                            && !up.includes("JAZEERA") && !up.includes("DATED");
+                        if (looksLikeName && notHeader) {
+                            result.name = words.join(" ");
+                            break;
+                        }
+                    }
+                }
+            }
+
+            /* 3) تاريخ الحجز: "Booked 02 Nov, 2026" */
+            const bookedMatch = upAll.match(/BOOKED\s*(\d{1,2})\s*([A-Z]{3,9})\s*[,.]?\s*(\d{2,4})/);
+            if (bookedMatch) {
+                const m = MONTH_MAP[bookedMatch[2].slice(0, 3)];
+                if (m) result.bookingDate = isoDate(parseInt(bookedMatch[3], 10), m, parseInt(bookedMatch[1], 10));
+            }
+
+            /* 4) تاريخ السفر: صيغة مثل "04:10 7 Dec 26" أو "7 Dec 2026" */
+            const dateRegex = /(?:\b([0-3]?\d)\s+([A-Z]{3})\s+(\d{2,4})\b)/g;
+            const dateMatches = [];
+            let dm;
+            while ((dm = dateRegex.exec(upAll)) !== null) {
+                const m = MONTH_MAP[dm[2]];
+                if (m) dateMatches.push({ idx: dm.index, d: parseInt(dm[1], 10), m: m, y: parseInt(dm[3], 10) });
+            }
+
+            if (dateMatches.length) {
+                /* نفضل التاريخ الأبعد عن رأس الصفحة (Journey Details) وليس الأول */
+                let best = dateMatches[0];
+                for (const c of dateMatches) {
+                    if (c.idx > best.idx) best = c;
+                }
+                result.travelDate = isoDate(best.y, best.m, best.d);
+            }
+
+            /* 5) لو مش لاقيين تاريخ سفر بصيغة شهر حروف، نجرب أرقام */
+            if (!result.travelDate) {
+                const numDate = clean.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+                if (numDate) result.travelDate = numDate[0];
+            }
+
+            return result;
+        }
+
+        /* -----------------------------------------------------
+           تعديل الاسم يدويًا → تعلم
+        ----------------------------------------------------- */
+
+        let scanOriginalEnglishName = "";
+        let scanNameLearned = false;
+
+        function onScanNameEdit() {
+            /* ما نعملش شيء عند الكتابة اليدوية - التعلم بيحصل عند الحفظ */
+        }
+
+        /* -----------------------------------------------------
+           تطبيق النتائج على النموذج + تعلم الأسماء الجديدة
+        ----------------------------------------------------- */
+
+        function applyScanResults() {
+            const nameInput = document.getElementById("scanFieldName");
+            const bookingInput = document.getElementById("scanFieldBooking");
+            const bookingDateInput = document.getElementById("scanFieldBookingDate");
+            const travelDateInput = document.getElementById("scanFieldTravelDate");
+
+            const finalName = nameInput.value.trim();
+
+            /* التعلم: لو الاسم الأصلي إنجليزي و الحقل العربي عربي → نحفظ الرابط */
+            if (scanOriginalEnglishName) {
+                const engWords = scanOriginalEnglishName.toUpperCase().split(/\s+/).filter(Boolean);
+                const arWords = finalName.split(/\s+/).filter(Boolean);
+
+                if (engWords.length === arWords.length) {
+                    const isArabicText = /[\u0600-\u06FF]/.test(finalName);
+                    if (isArabicText) {
+                        for (let i = 0; i < engWords.length; i++) {
+                            learnNameMapping(engWords[i], arWords[i]);
+                        }
+                    }
+                }
+            }
+
+            /* تعبئة النموذج */
+            if (document.getElementById("bookingType").value !== "flight") {
+                document.getElementById("bookingType").value = "flight";
+                switchBookingSection();
+            }
+
+            document.getElementById("passengerName").value = finalName;
+            document.getElementById("bookingNumber").value = bookingInput.value.trim();
+            if (bookingDateInput.value) document.getElementById("bookingDate").value = bookingDateInput.value;
+            if (travelDateInput.value) document.getElementById("travelDate").value = travelDateInput.value;
+
+            closeTicketScan();
+
+            /* نجعل المؤشر على رقم الموبايل - التالي عادة */
+            const mob = document.getElementById("mobileNumber");
+            if (mob) setTimeout(function () { try { mob.focus(); } catch (e) { } }, 200);
+
+            showScanStatus("✅ تمت تعبئة البيانات من التذكرة، أكمل باقي الحقول وحفظ.", "success");
+        }
+
+        /* تخزين الاسم الإنجليزي الأصلي قبل الترجمة للتعلم */
+        const _origTranslate = translateFullNameToArabic;
+        translateFullNameToArabic = function (englishName) {
+            scanOriginalEnglishName = String(englishName || "").trim();
+            return _origTranslate(englishName);
+        };
     </script>
 
 </body>
