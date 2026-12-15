@@ -2908,6 +2908,20 @@
         @media (max-width: 520px) {
             .scan-actions, .scan-confirm-row { grid-template-columns: 1fr; }
         }
+
+        /* ثلاث أزرار: الكاميرا + الاستديو + الإغلاق */
+        .scan-actions-three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .scan-actions-three .scan-pick-btn {
+            font-size: .92rem;
+            padding: 13px 8px;
+        }
+
+        @media (max-width: 520px) {
+            .scan-actions-three { grid-template-columns: 1fr; }
+        }
     </style>
 
 </head>
@@ -3901,7 +3915,8 @@
          نافذة سكان التذكرة
     ====================================================== -->
 
-    <input type="file" id="ticketScanInput" accept="image/*" capture="environment" style="display:none;">
+    <input type="file" id="ticketScanInput" accept="image/*" style="display:none;">
+    <input type="file" id="ticketScanCameraInput" accept="image/*" capture="environment" style="display:none;">
 
     <div id="ticketScanOverlay" class="scan-overlay">
         <div class="scan-modal" onclick="event.stopPropagation()">
@@ -3913,10 +3928,14 @@
                 صوّر التذكرة أو اختر صورة، والنظام يستخرج اسم المسافر ورقم الحجز وتاريخي الحجز والسفر تلقائيًا، ثم راجعها قبل الإضافة.
             </div>
 
-            <div class="scan-actions">
-                <button type="button" class="scan-pick-btn" onclick="document.getElementById('ticketScanInput').click();">
+            <div class="scan-actions scan-actions-three">
+                <button type="button" class="scan-pick-btn" onclick="document.getElementById('ticketScanCameraInput').click();">
                     <i class="fa-solid fa-camera"></i>
-                    تصوير / اختيار صورة
+                    تصوير بالكاميرا
+                </button>
+                <button type="button" class="scan-pick-btn" onclick="document.getElementById('ticketScanInput').click();">
+                    <i class="fa-solid fa-images"></i>
+                    من الاستديو
                 </button>
                 <button type="button" class="scan-pick-btn" onclick="closeTicketScan()">
                     <i class="fa-solid fa-xmark"></i>
@@ -3931,6 +3950,13 @@
             <div class="scan-progress" id="scanProgress">
                 <span class="loading-spinner"></span>
                 <span id="scanProgressText">جاري قراءة التذكرة...</span>
+            </div>
+
+            <div class="scan-retry-wrap" id="scanRetryWrap" style="display:none;">
+                <button type="button" class="scan-pick-btn" onclick="retryTicketScan()">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    إعادة المحاولة
+                </button>
             </div>
 
             <div class="scan-fields" id="scanFields">
@@ -8211,11 +8237,16 @@
             document.getElementById("scanFields").classList.remove("active");
             document.getElementById("scanPreviewWrap").style.display = "none";
             document.getElementById("scanProgress").classList.remove("active");
+            const retryWrap = document.getElementById("scanRetryWrap");
+            if (retryWrap) retryWrap.style.display = "none";
         }
 
         function closeTicketScan() {
             document.getElementById("ticketScanOverlay").classList.remove("active");
             document.getElementById("ticketScanInput").value = "";
+            document.getElementById("ticketScanCameraInput").value = "";
+            const retryWrap = document.getElementById("scanRetryWrap");
+            if (retryWrap) retryWrap.style.display = "none";
         }
 
         function showScanStatus(text, kind) {
@@ -8232,8 +8263,37 @@
         document.getElementById("ticketScanInput").addEventListener("change", function (event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+            scanLastFile = file;
             runTicketOCR(file);
         });
+
+        /* نفس الاستماع لإنتروبت الكاميرا */
+        document.getElementById("ticketScanCameraInput").addEventListener("change", function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            scanLastFile = file;
+            runTicketOCR(file);
+        });
+
+        /* آخر صورة تم اختيارها — لتسهيل إعادة المحاولة */
+        let scanLastFile = null;
+
+        /* إعادة المحاولة: يعيد قراءة آخر صورة بدون إعادة الاختيار */
+        function retryTicketScan() {
+            if (!scanLastFile) {
+                /* مفيش صورة سابقة — نفتح الاستديو للاختيار */
+                document.getElementById("ticketScanInput").click();
+                return;
+            }
+            document.getElementById("scanRetryWrap").style.display = "none";
+            runTicketOCR(scanLastFile);
+        }
+
+        /* إظهار زر إعادة المحاولة عند الفشل */
+        function showScanRetry() {
+            const wrap = document.getElementById("scanRetryWrap");
+            if (wrap) wrap.style.display = "block";
+        }
 
         async function runTicketOCR(file) {
             if (scanOCRBusy) return;
@@ -8290,7 +8350,8 @@
                 const parsed = parseTicketText(scanLastRawText);
                 if (!parsed.name && !parsed.bookingNumber && !parsed.travelDate && !parsed.bookingDate) {
                     progress.classList.remove("active");
-                    alert("⚠️ تعذر استخراج البيانات من الصورة.\n\nتأكد أن الصورة واضحة وتحتوي تذكرة كاملة، أو أدخل البيانات يدويًا.");
+                    showScanRetry();
+                    alert("⚠️ تعذر استخراج البيانات من الصورة.\n\nتأكد أن الصورة واضحة وتحتوي تذكرة كاملة، أو اضغط إعادة المحاولة، أو أدخل البيانات يدويًا.");
                     scanOCRBusy = false;
                     return;
                 }
@@ -8332,9 +8393,10 @@
             } catch (error) {
                 console.error("Ticket OCR error:", error);
                 progress.classList.remove("active");
+                showScanRetry();
                 alert("❌ حدث خطأ أثناء قراءة التذكرة.\n\n" + (error.message === "no-tesseract"
                     ? "تعذر تحميل محرك القراءة — تأكد من اتصال الإنترنت."
-                    : "حاول مرة أخرى بصورة أوضح."));
+                    : "اضغط إعادة المحاولة، أو حاول بصورة أوضح."));
             }
 
             scanOCRBusy = false;
@@ -8375,24 +8437,59 @@
             const refLabelMatch = upAll.match(/(?:BOOKING[\sA-Z]*REF|REFERENCE|PNR|RESERVATION)/);
             let refCandidates = [];
 
+            /* شقوق كلمات التسمية اللي الـ OCR بيقرأها غلط — ممنوع نتلقطها كرقم حجز */
+            const LABEL_FRAGMENT_RE = /^(R|RE|REF|EREF|REFER|ERENCE|EFERENCE|FERENCE|ERENCE|RENCE|ENCE|NC|REFE|RFER|BOOK|BOOKI|BOOKING|OOKING|OKING|KING|BOOKED|CONF|CONFI|CONFIR|CONFIRM|CONFIRMED|ONFIRM|NFIRM|FIRMED|JAZ|JAZE|JAZEER|AZEERA|AIRW|AIRWA|AIRWAY|AIRWAYS|STATUS|STATU|TATUS|SEAT|SEATS|GATE|GATES|FLIG|FLIGH|FLIGHT|PASS|PASSE|PASSEN|PASSENG|PASSENGE|PASSENGER|JOURNEY|DETAIL|DETAILS|DEPART|DEPARTU|DEPARTUR|ARRIV|ARRIVA|ARRIVAL|BAGG|BAGGA|BAGGAG|TERM|TERMI|TERMIN|TERMINA|TOTAL|PRICE|FARE|PAYM|PAYME|PAYMEN|PAYMENT|CABIN|CLASS|ECONOMY)$/;
+
             if (refLabelMatch) {
                 /* ناخد النص بعد كلمة Reference بمسافة محدودة */
                 const after = upAll.slice(refLabelMatch.index + refLabelMatch[0].length,
                                           refLabelMatch.index + refLabelMatch[0].length + 40);
                 const afterMatch = after.match(/\b([A-Z0-9]{5,8})\b/);
-                if (afterMatch) refCandidates.push(afterMatch[1]);
+                if (afterMatch && !LABEL_FRAGMENT_RE.test(afterMatch[1])) {
+                    refCandidates.push(afterMatch[1]);
+                }
+
+                /* الـ OCR أحيانا بيقرأ الرقم على سطر تاني أو قبل التسمية،
+                   فنلف على كل الكلمات في نفس سطر التسمية ونستبعد شقوق
+                   كلمات التسمية نفسها (زي ERENCE اللي هي Reference مقروءة غلط).
+                   نفضّل الرمز المخلوط (حروف + أرقام) لو موجود. */
+                const refLineStart = upAll.lastIndexOf("\n", refLabelMatch.index) + 1;
+                const refLineEnd = upAll.indexOf("\n", refLabelMatch.index);
+                const refLine = upAll.slice(refLineStart, refLineEnd === -1 ? upAll.length : refLineEnd);
+                const lineTokens = refLine.match(/\b[A-Z0-9]{5,8}\b/g) || [];
+                let mixedCandidate = "";
+                for (const t of lineTokens) {
+                    if (LABEL_FRAGMENT_RE.test(t)) continue;
+                    if (/^[A-Z]\d{3,4}[A-Z]?$/.test(t)) continue;
+                    if (/^\d{1,2}[A-Z]\d{0,2}[A-Z]?$/.test(t)) continue;
+                    if (/\d/.test(t) && /[A-Z]/.test(t)) {
+                        mixedCandidate = t;
+                        break;
+                    }
+                }
+                if (mixedCandidate) refCandidates.push(mixedCandidate);
             }
 
-            /* خطة بديلة: نلف على أي كلمة 5-8 خانات فيها حروف وأرقام مع بعض
-               (الـ PNR دايما كده) مع استبعاد كلمات إنجليزي عادية
-               وأرقام الرحلات (J9702) والمدة (2H30M) والشيفرة (ATZ/KWI) */
+            /* خطة بديلة: نلف على أي كلمة 5-8 خانات (أرقام / حروف / مخلوط)
+               لأن رقم الحجز مش ليه صيغة ثابتة: ممكن يبقى أرقام بس،
+               حروف بس، أو مخلوط زي F5F9NC — مع استبعاد الكلمات
+               الإنجليزي العادية وأرقام الرحلات (J9702) والمدة (2H30M)
+               وأرقام الطيران والجلسات والساعات والتواريخ.
+
+               الأولوية: الرمز المخلوط (حروف + أرقام مع بعض) هو الأشبه
+               برقم الحجز، فنجمعه الأول. لو مفيش مخلوط نهائيًا
+               نرجع لأول أرقام بس أو حروف بس (الشملك دي أقل وثوق). */
             const wordTokens = upAll.match(/\b[A-Z0-9]{5,8}\b/g) || [];
-            const COMMON_WORDS = /^(REFERENCE|BOOKING|CONFIRM|JAZEERA|FLIGHT|PASSENGER|JOURNEY|DETAILS|DEPARTURE|ARRIVAL|BAGGAGE|TERMINAL|STATUS|SEATS|MEALS|ADDSON|TOTAL|KUWAIT|ASPOT|INTERNATIONAL|STANDARD)$/;
+            const COMMON_WORDS = /^(REFERENCE|BOOKING|CONFIRM|CONFIRMED|UPDATED|UPDATE|JAZEERA|FLIGHT|PASSENGER|JOURNEY|DETAILS|DEPARTURE|ARRIVAL|BAGGAGE|TERMINAL|STATUS|SEATS|MEALS|ADDSON|TOTAL|KUWAIT|ASPOT|INTERNATIONAL|STANDARD|ECONOMY|GUEST|SELECT|SELECTION|FARE|PRICE|AMOUNT|PAID|BALANCE|PAYMENT|CARD|CASH|TICKET|TRAVEL|DATE|TIME|GATE|BOARDING|GATECLOSURE|PRINTED|NAME|NAMES|TITLE|INFANT|ADULT|CHILD|ELDERLY|YOUTH|FREQUENT|FLYER|AIRLINE|AIRPORT|TRANSIT|STOP|DIRECT|CONNECT|CABIN|CLASS|WEIGHT|PIECES|KINDLY|NOTE|NOTES|BELOW|ABOVE|TEN|DATEISSUED|ISSUED)$/;
+
+            let firstMixed = "";      /* حروف + أرقام مع بعض (الأولوية) */
+            let firstAlnumOnly = "";  /* أرقام بس أو حروف بس (خطة أخيرة) */
+
             for (const token of wordTokens) {
                 if (COMMON_WORDS.test(token)) continue;
+                if (LABEL_FRAGMENT_RE.test(token)) continue;
                 const hasDigit = /\d/.test(token);
                 const hasLetter = /[A-Z]/.test(token);
-                if (!hasDigit || !hasLetter) continue;
 
                 /* استبعاد أرقام الرحلات: حرف واحد + 3-4 أرقام زي J9702 */
                 if (/^[A-Z]\d{3,4}[A-Z]?$/.test(token)) continue;
@@ -8405,12 +8502,22 @@
                 const before = idx > 0 ? upAll.slice(Math.max(0, idx - 20), idx) : "";
                 if (before.includes("FLIGHT")) continue;
 
-                /* PNR الصحيح: على الأقل 2 حروف + رقم زي F5F9NC */
-                const letterCount = (token.match(/[A-Z]/g) || []).length;
-                if (letterCount >= 2) {
-                    refCandidates.push(token);
-                    break; /* أول واحد صحيح كفاية */
+                /* الرمز المخلوط (زي F5F9NC) — ده المرشح الأول فورًا */
+                if (hasDigit && hasLetter) {
+                    firstMixed = token;
+                    break;
                 }
+
+                /* أول أرقام بس أو حروف بس — بنحفظه كخطة أخيرة فقط */
+                if (!firstAlnumOnly && (hasDigit || hasLetter)) {
+                    firstAlnumOnly = token;
+                }
+            }
+
+            if (firstMixed) {
+                refCandidates.push(firstMixed);
+            } else if (firstAlnumOnly) {
+                refCandidates.push(firstAlnumOnly);
             }
 
             if (refCandidates.length) result.bookingNumber = refCandidates[0];
